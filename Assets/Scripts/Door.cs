@@ -3,14 +3,23 @@ using UnityEngine;
 public class Door : MonoBehaviour, IInteractable
 {
     [Header("Door Settings")]
-    public bool isLocked = false;
-    public string lockedMessage = "It's locked.";
+    public bool requiresKey = false;
+    public string requiredKeyName = "BrassKey";
+    public bool consumeKeyOnUse = false;
 
     private bool isOpen = false;
+    private bool isUnlocked = false;
     private SpriteRenderer spriteRenderer;
     private Collider2D doorCollider;
 
-    public string Prompt => isLocked ? lockedMessage : (isOpen ? "Close" : "Open");
+    public string Prompt
+    {
+        get
+        {
+            if (requiresKey && !isUnlocked) return "Locked - requires " + requiredKeyName;
+            return isOpen ? "Close" : "Open";
+        }
+    }
 
     void Awake()
     {
@@ -20,15 +29,26 @@ public class Door : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        if (isLocked)
+        if (requiresKey && !isUnlocked)
         {
-            Debug.Log(lockedMessage);
-            return;
+            Inventory inventory = FindFirstObjectByType<Inventory>();
+            if (inventory != null && inventory.HasItem(requiredKeyName))
+            {
+                isUnlocked = true;
+                Debug.Log("Unlocked with " + requiredKeyName);
+
+                if (consumeKeyOnUse)
+                    inventory.RemoveItem(requiredKeyName);
+            }
+            else
+            {
+                Debug.Log("Locked - requires " + requiredKeyName);
+                return;
+            }
         }
 
         isOpen = !isOpen;
 
-        // Simple visual feedback for now: fade the sprite and disable collision when open
         if (spriteRenderer != null)
             spriteRenderer.color = isOpen ? new Color(1, 1, 1, 0.3f) : Color.white;
 

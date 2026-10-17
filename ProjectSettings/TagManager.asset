@@ -47,10 +47,10 @@ TagManager:
   - name: Walls
     uniqueID: 3347636439
     locked: 0
-  - name: Player
+  - name: Props
     uniqueID: 1751105941
     locked: 0
-  - name: Props
+  - name: Player
     uniqueID: 378369221
     locked: 0
   m_RenderingLayers:
