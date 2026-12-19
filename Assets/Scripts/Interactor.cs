@@ -20,16 +20,25 @@ public class Interactor : MonoBehaviour
 
     void DetectInteractable()
     {
-        Collider2D hit = Physics2D.OverlapCircle(transform.position, interactRange, interactableLayer);
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, interactRange, interactableLayer);
 
-        if (hit != null && hit.TryGetComponent<IInteractable>(out IInteractable interactable))
+        IInteractable closest = null;
+        float closestDistance = float.MaxValue;
+
+        foreach (Collider2D hit in hits)
         {
-            currentInteractable = interactable;
+            if (hit.TryGetComponent<IInteractable>(out IInteractable interactable))
+            {
+                float distance = Vector2.Distance(transform.position, hit.transform.position);
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closest = interactable;
+                }
+            }
         }
-        else
-        {
-            currentInteractable = null;
-        }
+
+        currentInteractable = closest;
     }
 
     // Optional: visualize the range in the Scene view while selected
